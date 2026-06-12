@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sea - Sign in</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #0a0e14;
+      --surface: #111620;
+      --border: #1e2535;
+      --accent: #00c8a0;
+      --accent2: #0099ff;
+      --text: #e8edf5;
+      --muted: #6b7a95;
+      --danger: #ff4d6d;
+      --radius: 14px;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(0, 200, 160, .18) 0%, rgba(0, 153, 255, .10) 50%, transparent 70%);
+      top: -150px;
+      left: -150px;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: blobFloat 8s ease-in-out infinite;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(0, 153, 255, .14) 0%, transparent 70%);
+      bottom: -100px;
+      right: -100px;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: blobFloat 10s ease-in-out infinite reverse;
+    }
+
+    @keyframes blobFloat {
+
+      0%,
+      100% {
+        transform: translate(0, 0) scale(1);
+      }
+
+      50% {
+        transform: translate(30px, 20px) scale(1.06);
+      }
+    }
+
+    .auth-wrap {
+      display: flex;
+      width: 100%;
+      max-width: 960px;
+      min-height: 560px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      overflow: hidden;
+      position: relative;
+      z-index: 1;
+    }
+
+    .auth-brand {
+      flex: 1;
+      background: linear-gradient(135deg, #0a1628 0%, #0d1f3c 50%, #061620 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 40px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .auth-brand::before {
+      content: '';
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(0, 200, 160, .2) 0%, transparent 70%);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+    }
+
+    .brand-logo {
+      font-size: 3.2rem;
+      font-weight: 700;
+      letter-spacing: -2px;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      position: relative;
+      z-index: 1;
+    }
+
+    .brand-wave {
+      font-size: 3.5rem;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .brand-tagline {
+      color: var(--muted);
+      font-size: .95rem;
+      text-align: center;
+      margin-top: 12px;
+      line-height: 1.6;
+      position: relative;
+      z-index: 1;
+      max-width: 220px;
+    }
+
+    .auth-form-panel {
+      flex: 1;
+      padding: 48px 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .auth-title {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .auth-sub {
+      color: var(--muted);
+      font-size: .9rem;
+      margin-bottom: 32px;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-size: .82rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 7px;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+
+    input[type=text],
+    input[type=email],
+    input[type=password] {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: .95rem;
+      padding: 12px 16px;
+      transition: border-color .2s, box-shadow .2s;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0, 200, 160, .12);
+    }
+
+    input.error {
+      border-color: var(--danger);
+    }
+
+    .error-msg {
+      color: var(--danger);
+      font-size: .8rem;
+      margin-top: 5px;
+      display: none;
+    }
+
+    .error-msg.show {
+      display: block;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 13px;
+      cursor: pointer;
+      transition: opacity .2s, transform .1s;
+      margin-top: 6px;
+    }
+
+    .btn-primary:hover {
+      opacity: .88;
+    }
+
+    .btn-primary:active {
+      transform: scale(.98);
+    }
+
+    .auth-switch {
+      text-align: center;
+      margin-top: 22px;
+      font-size: .88rem;
+      color: var(--muted);
+    }
+
+    .auth-switch a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .auth-switch a:hover {
+      text-decoration: underline;
+    }
+
+    .alert-banner {
+      background: rgba(255, 77, 109, .12);
+      border: 1px solid rgba(255, 77, 109, .3);
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: .875rem;
+      color: var(--danger);
+      margin-bottom: 18px;
+      display: none;
+    }
+
+    .alert-banner.show {
+      display: block;
+    }
+
+    @media (max-width: 640px) {
+      .auth-brand {
+        display: none;
+      }
+
+      .auth-form-panel {
+        padding: 36px 28px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="auth-wrap">
+    <div class="auth-brand">
+      <div class="brand-wave">🌊</div>
+      <div class="brand-logo">sea</div>
+      <p class="brand-tagline">Ride the current. Share what moves you.</p>
+    </div>
+    <div class="auth-form-panel">
+      <h1 class="auth-title">Welcome back</h1>
+      <p class="auth-sub">Sign in to your Sea account</p>
+      <div class="alert-banner" id="loginAlert">Invalid username or password.</div>
+      <div class="form-group">
+        <label for="loginUser">Username or Email</label>
+        <input type="text" id="loginUser" placeholder="you@sea.social" />
+        <div class="error-msg" id="loginUserErr">This field is required.</div>
+      </div>
+      <div class="form-group">
+        <label for="loginPass">Password</label>
+        <input type="password" id="loginPass" placeholder="••••••••" />
+        <div class="error-msg" id="loginPassErr">This field is required.</div>
+      </div>
+      <button class="btn-primary" onclick="doLogin()">Sign in</button>
+      <p class="auth-switch">No account? <a href="register.html">Create one →</a></p>
+    </div>
+  </div>
+
+  <script>
+    if (localStorage.getItem('sea_user')) window.location.href = 'index.html';
+
+    function doLogin() {
+      const u = document.getElementById('loginUser');
+      const p = document.getElementById('loginPass');
+      const uErr = document.getElementById('loginUserErr');
+      const pErr = document.getElementById('loginPassErr');
+      const alert = document.getElementById('loginAlert');
+      let valid = true;
+
+      [u, p].forEach(el => { el.classList.remove('error'); });
+      [uErr, pErr].forEach(el => el.classList.remove('show'));
+      alert.classList.remove('show');
+
+      if (!u.value.trim()) { u.classList.add('error'); uErr.classList.add('show'); valid = false; }
+      if (!p.value.trim()) { p.classList.add('error'); pErr.classList.add('show'); valid = false; }
+      if (!valid) return;
+
+      const users = JSON.parse(localStorage.getItem('sea_users') || '[]');
+      const match = users.find(x => (x.username === u.value.trim() || x.email === u.value.trim()) && x.password === p.value);
+
+      if (!match) {
+        if (u.value.trim() === 'demo' && p.value === 'demo123') {
+          const demo = { username: 'demo', displayName: '✨ Demo User', email: 'demo@sea.social', bio: 'Just riding the waves 🌊', avatar: '' };
+          localStorage.setItem('sea_user', JSON.stringify(demo));
+          window.location.href = 'home.html';
+          return;
+        }
+        alert.classList.add('show');
+        return;
+      }
+
+      localStorage.setItem('sea_user', JSON.stringify(match));
+      window.location.href = 'home.html';
+    }
+
+    document.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+  </script>
+</body>
+
+</html>

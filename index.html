@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sea-Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <div class="app-shell">
+
+    <nav class="sidebar" id="sidebar">
+      <div class="sidebar-logo">🌊 sea</div>
+      <a class="nav-item active" href="home.html">
+        <span class="nav-icon">🏠</span><span class="nav-label">Home</span>
+      </a>
+      <a class="nav-item" href="#" onclick="showToast('Search coming soon')">
+        <span class="nav-icon">🔍</span><span class="nav-label">Search</span>
+      </a>
+      <a class="nav-item" href="#" onclick="showToast('Follows coming soon')">
+        <span class="nav-icon">❤️</span><span class="nav-label">Follows</span>
+      </a>
+      <a class="nav-item" href="profile.html">
+        <span class="nav-icon">👤</span><span class="nav-label">Profile</span>
+      </a>
+
+      <button class="btn-create-post" onclick="focusCompose()">
+        <span>Create Post</span>
+      </button>
+
+      <div class="sidebar-spacer"></div>
+      <div class="sidebar-user" onclick="window.location.href='profile.html'">
+        <div class="avatar" id="sidebarAvatar">?</div>
+        <div>
+          <div class="sidebar-user-name" id="sidebarName">Loading…</div>
+          <div class="sidebar-user-handle" id="sidebarHandle">@—</div>
+        </div>
+      </div>
+
+      <a class="nav-item" href="#" onclick="doLogout()" style="margin-top:6px;">
+        <span class="nav-icon">🚪</span><span class="nav-label">Logout</span>
+      </a>
+    </nav>
+
+    <main class="main-feed">
+      <div class="feed-header">Home</div>
+
+      <div class="compose-box">
+        <div class="avatar" id="composeAvatar">?</div>
+        <textarea class="compose-textarea" id="composeText" placeholder="What's happening?" maxlength="280"
+          oninput="onComposeInput()"></textarea>
+        <div class="compose-error" id="composeError">Post can't be empty. Write something!</div>
+        <div class="compose-toolbar">
+          <div class="compose-actions">
+            <button class="compose-action-btn" title="Image"
+              onclick="showToast('Image upload coming soon')">🖼️</button>
+            <button class="compose-action-btn" title="GIF" onclick="showToast('GIF support coming soon')">🎞️</button>
+            <button class="compose-action-btn" title="Emoji" onclick="insertEmoji()">😊</button>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span class="char-count" id="charCount">0 / 280</span>
+            <button class="btn-post" id="postBtn" onclick="createPost()">Post</button>
+          </div>
+        </div>
+      </div>
+      <div id="feedContainer"></div>
+    </main>
+
+    <aside class="right-panel">
+      <div class="panel-card">
+        <div class="panel-title">My Profile</div>
+        <div
+          style="background:linear-gradient(135deg,#0d1f3c,#0a1628);border-radius:10px;height:80px;position:relative;margin-bottom:36px;">
+          <div
+            style="position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,200,160,.25),rgba(0,153,255,.15));border-radius:10px;">
+          </div>
+          <div class="avatar" id="rightPanelAvatar"
+            style="position:absolute;bottom:-20px;left:14px;width:44px;height:44px;font-size:1.1rem;border:2px solid var(--bg);">
+            ?</div>
+          <a href="profile.html" style="position:absolute;bottom:-30px;right:10px;">
+            <button class="btn-edit-profile" style="position:static;font-size:.78rem;padding:5px 12px;">Edit
+              Profile</button>
+          </a>
+        </div>
+        <div style="margin-top:4px;">
+          <div style="font-weight:700;font-size:.95rem;" id="rpName">—</div>
+          <div style="color:var(--muted);font-size:.82rem;margin-bottom:6px;" id="rpHandle">—</div>
+          <div style="color:var(--muted);font-size:.8rem;" id="rpBio"></div>
+          <div class="profile-stats" style="margin-top:10px;font-size:.8rem;" id="rpStats"></div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-title">Suggested for you</div>
+        <div id="suggestList"></div>
+      </div>
+
+      <div style="font-size:.72rem;color:var(--muted);padding:0 4px;">
+        Developed with 🌊 · Sea Social Media<br>
+        <span style="opacity:.6;">© 2026 Sea</span>
+      </div>
+    </aside>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const user = JSON.parse(localStorage.getItem('sea_user') || 'null');
+    if (!user) { window.location.href = 'login.html'; }
+
+    const DUMMY_POSTS = [
+      {
+        id: 'seed-1', userId: 'indah', displayName: 'Indah Pra Karya', handle: 'indahora',
+        text: 'Kalian pernah ga sih bet on saving? Jadi by calculation sebenarnya kita ga survive sampai tanggal tertentu. Tapi entah gimana bisa ga gitu. Ada aja jalannya augmented reality real time puppet I made. You can try it now went bellow in the thread. 🌊',
+        timestamp: Date.now() - 4 * 3600000, likes: 34, replies: 381, liked: false
+      },
+      {
+        id: 'seed-2', userId: 'mona', displayName: 'Mona', handle: 'momoradon',
+        text: 'Pernah ga dapet dream job teru lama-lama ngerasa ish kok tidak seperti yang diharapkan (atau simply lelah) tetus fall out of love dengan job/bidang tsb?',
+        timestamp: Date.now() - 17 * 3600000, likes: 291, replies: 381, liked: false
+      },
+      {
+        id: 'seed-3', userId: 'tuan', displayName: 'tuentigabelax', handle: 'tuentigabelax',
+        text: 'Dibanding rekan-2 media menginformer saya tarkait issue yg lgi ramai, ada baiknya mending interview instansi yang ngaaah sih. BKSDA dll, memastikan momentum untuk mendorong regulasi-nya jadi lebih kuat. Ketua mor itapak Bamset juga pelihara singa, ga mau push berita ni aja? 🦁',
+        timestamp: Date.now() - 10 * 3600000, likes: 293, replies: 381, liked: false
+      },
+      {
+        id: 'seed-4', userId: 'compounding', displayName: 'Compounding Quality', handle: 'QCompounding',
+        text: '52 Books you should know 📚',
+        timestamp: Date.now() - 1 * 24 * 3600000, likes: 512, replies: 94, liked: false
+      }
+    ];
+
+    const SUGGEST_USERS = [
+      { displayName: 'Mohammed Jawahir', handle: 'jawahir', following: true },
+      { displayName: 'Shakla Kimathi', handle: 'shakakim', following: false },
+      { displayName: 'Naveen Singh', handle: 'naveensin', following: false },
+      { displayName: 'Jennifer Stewart', handle: 'jenniferst', following: false },
+      { displayName: 'Zula Chizimu', handle: 'zuliachi', following: false },
+    ];
+
+    let posts = JSON.parse(localStorage.getItem('sea_posts') || 'null');
+    if (!posts) { posts = [...DUMMY_POSTS]; savePosts(); }
+
+    function initUI() {
+      const initials = (user.displayName || user.username || '?').charAt(0).toUpperCase();
+      ['sidebarAvatar', 'composeAvatar', 'rightPanelAvatar'].forEach(id => {
+        document.getElementById(id).textContent = initials;
+      });
+      document.getElementById('sidebarName').textContent = user.displayName || user.username;
+      document.getElementById('sidebarHandle').textContent = '@' + user.username;
+      document.getElementById('rpName').textContent = user.displayName || user.username;
+      document.getElementById('rpHandle').textContent = '@' + user.username;
+      document.getElementById('rpBio').textContent = user.bio || '';
+      document.getElementById('rpStats').innerHTML =
+        `<div class="profile-stat"><strong>${user.following || 0}</strong> <span>Following</span></div>
+     <div class="profile-stat"><strong>${user.followers || 0}</strong> <span>Followers</span></div>`;
+
+      renderSuggestions();
+      renderFeed();
+    }
+
+    function renderSuggestions() {
+      const container = document.getElementById('suggestList');
+      container.innerHTML = SUGGEST_USERS.map((u, i) => `
+    <div class="suggest-user">
+      <div class="avatar" style="font-size:.8rem;">${u.displayName.charAt(0)}</div>
+      <div class="suggest-info">
+        <div class="suggest-name">${u.displayName}</div>
+        <div class="suggest-handle">@${u.handle}</div>
+      </div>
+      <button class="btn-follow ${u.following ? 'following' : ''}" onclick="toggleFollow(${i},this)">
+        ${u.following ? 'Following' : 'Follow'}
+      </button>
+    </div>
+  `).join('');
+    }
+
+    function toggleFollow(idx, btn) {
+      SUGGEST_USERS[idx].following = !SUGGEST_USERS[idx].following;
+      btn.className = 'btn-follow' + (SUGGEST_USERS[idx].following ? ' following' : '');
+      btn.textContent = SUGGEST_USERS[idx].following ? 'Following' : 'Follow';
+    }
+
+    function renderFeed() {
+      const container = document.getElementById('feedContainer');
+      container.innerHTML = '';
+      [...posts].reverse().forEach(p => {
+        container.appendChild(buildPostCard(p));
+      });
+    }
+
+    function buildPostCard(p) {
+      const div = document.createElement('div');
+      div.className = 'post-card';
+      div.dataset.id = p.id;
+      const initials = (p.displayName || '?').charAt(0).toUpperCase();
+      const timeStr = formatTime(p.timestamp);
+      div.innerHTML = `
+    <div class="avatar" style="font-size:.9rem;flex-shrink:0;">${initials}</div>
+    <div class="post-body">
+      <div class="post-header">
+        <span class="post-name">${escHtml(p.displayName)}</span>
+        <span class="post-handle">@${escHtml(p.handle)}</span>
+        <span class="post-dot">·</span>
+        <span class="post-time">${timeStr}</span>
+      </div>
+      <div class="post-text">${escHtml(p.text)}</div>
+      <div class="post-actions">
+        <button class="post-action ${p.liked ? 'liked' : ''}" onclick="toggleLike('${p.id}',this)">
+          ${p.liked ? '❤️' : '🤍'} <span>${p.likes}</span>
+        </button>
+        <button class="post-action" onclick="showToast('Replies coming soon')">
+          💬 <span>${p.replies}</span>
+        </button>
+        <button class="post-action" onclick="showToast('Reposted!')">
+          🔁 <span>Repost</span>
+        </button>
+        <button class="post-action" onclick="showToast('Copied link!')">
+          🔗 <span>Share</span>
+        </button>
+      </div>
+    </div>
+  `;
+      return div;
+    }
+
+    function toggleLike(postId, btn) {
+      const post = posts.find(p => p.id === postId);
+      if (!post) return;
+      post.liked = !post.liked;
+      post.likes += post.liked ? 1 : -1;
+      savePosts();
+      btn.className = 'post-action' + (post.liked ? ' liked' : '');
+      btn.innerHTML = `${post.liked ? '❤️' : '🤍'} <span>${post.likes}</span>`;
+    }
+
+    function createPost() {
+      const textarea = document.getElementById('composeText');
+      const errorEl = document.getElementById('composeError');
+      const text = textarea.value.trim();
+
+      errorEl.classList.remove('show');
+
+      if (!text) {
+        errorEl.classList.add('show');
+        textarea.focus();
+        return;
+      }
+
+      const newPost = {
+        id: 'post-' + Date.now(),
+        userId: user.username,
+        displayName: user.displayName || user.username,
+        handle: user.username,
+        text: text,
+        timestamp: Date.now(),
+        likes: 0,
+        replies: 0,
+        liked: false
+      };
+
+      posts.push(newPost);
+      savePosts();
+      textarea.value = '';
+      updateCharCount('');
+
+      const container = document.getElementById('feedContainer');
+      const card = buildPostCard(newPost);
+      container.insertBefore(card, container.firstChild);
+
+      showToast('Posted! 🌊');
+    }
+
+    function onComposeInput() {
+      const val = document.getElementById('composeText').value;
+      updateCharCount(val);
+      if (val.trim()) document.getElementById('composeError').classList.remove('show');
+    }
+
+    function updateCharCount(val) {
+      const len = val.length;
+      const el = document.getElementById('charCount');
+      el.textContent = `${len} / 280`;
+      el.classList.toggle('warn', len > 260);
+      document.getElementById('postBtn').disabled = len === 0;
+    }
+
+    function focusCompose() {
+      document.getElementById('composeText').focus();
+      document.getElementById('composeText').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function insertEmoji() {
+      const emojis = ['🌊', '🐠', '🐋', '🦈', '🐬', '⚓', '🌅', '🏄', '🦀', '🐙'];
+      const el = document.getElementById('composeText');
+      const emoji = emojis[Math.floor(Math.random() * emojis.length)];
+      el.value += emoji;
+      onComposeInput();
+      el.focus();
+    }
+
+    function savePosts() {
+      localStorage.setItem('sea_posts', JSON.stringify(posts));
+    }
+    function escHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function formatTime(ts) {
+      const diff = Date.now() - ts;
+      if (diff < 60000) return 'just now';
+      if (diff < 3600000) return Math.floor(diff / 60000) + 'm';
+      if (diff < 86400000) return Math.floor(diff / 3600000) + 'h';
+      const d = new Date(ts);
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 2400);
+    }
+
+    function doLogout() {
+      localStorage.removeItem('sea_user');
+      window.location.href = 'login.html';
+    }
+
+    updateCharCount('');
+    initUI();
+  </script>
+</body>
+
+</html>
